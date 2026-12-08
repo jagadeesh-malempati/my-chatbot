@@ -3,33 +3,119 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>My AI Chatbot</title>
+  <title>AI concepts explained | Jagadeesh Malempati</title>
+  <meta name="description" content="A small chatbot that explains AI ideas in plain English. Built with Claude, Vercel and GitHub." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤖</text></svg>" />
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; color: blue; }
-    #chat { height: 60vh; overflow-y: auto; border: 1px solid #ccc; border-radius: 8px; padding: 12px; }
-    .msg { margin: 8px 0; padding: 8px 12px; border-radius: 8px; white-space: pre-wrap; }
-    .user { background: #dbeafe; text-align: right; }
-    .bot { background: #f3f4f6; }
+    :root {
+      --bg: #f6f7f9;
+      --ink: #16202a;
+      --muted: #5b6672;
+      --line: #d5dae0;
+      --accent: #1f6f8b;
+      --user: #dcecf2;
+      --bot: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    main { max-width: 640px; margin: 0 auto; padding: 20px 16px 8px; }
+    h1 { font-size: 1.6rem; margin: 0 0 4px; }
+    .tagline { margin: 0 0 16px; color: var(--muted); }
+    .code-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .code-row label { font-size: 0.95rem; }
+    .code-row input { flex: 1; max-width: 220px; }
+    .hint { margin: 0 0 14px; font-size: 0.875rem; color: var(--muted); }
+    #chat {
+      height: 55vh;
+      height: 55dvh;
+      overflow-y: auto;
+      background: var(--bot);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .msg { margin: 8px 0; padding: 8px 12px; border-radius: 8px; white-space: pre-wrap; max-width: 90%; }
+    .user { background: var(--user); margin-left: auto; text-align: right; }
+    .bot { background: #eef0f3; }
+    .thinking { color: var(--muted); font-style: italic; }
+    #starters { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+    .starter {
+      background: #fff;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
     form { display: flex; gap: 8px; margin-top: 12px; }
-    input { flex: 1; padding: 10px; font-size: 16px; }
-    button { padding: 10px 16px; font-size: 16px; }
-    
+    input { padding: 10px; font-size: 16px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: #fff; }
+    #input { flex: 1; }
+    button { padding: 10px 16px; font-size: 16px; border-radius: 6px; cursor: pointer; }
+    #send { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+    #send:disabled { opacity: 0.6; cursor: not-allowed; }
+    #reset { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+    .note { margin: 10px 0 0; font-size: 0.875rem; color: var(--muted); }
+    footer { max-width: 640px; margin: 0 auto; padding: 8px 16px 28px; font-size: 0.875rem; color: var(--muted); }
+    footer a { color: var(--accent); margin-right: 12px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   </style>
 </head>
 <body>
-  <h1>My AI Chatbot</h1>
-  <div id="chat"></div>
-  <form id="form">
-    <input id="input" placeholder="Type a message..." autocomplete="off" />
-    <button>Send</button>
-  </form>
+  <main>
+    <h1>AI concepts, explained</h1>
+    <p class="tagline">Ask for any AI idea in plain English, like tokens, embeddings or attention.</p>
+
+    <div class="code-row">
+      <label for="code">Access code</label>
+      <input id="code" type="password" autocomplete="off" />
+    </div>
+    <p class="hint">Need a code? Message me on LinkedIn.</p>
+
+    <div id="chat" role="log" aria-live="polite"></div>
+
+    <div id="starters">
+      <button type="button" class="starter">What is a token?</button>
+      <button type="button" class="starter">Explain attention simply</button>
+      <button type="button" class="starter">How does a chatbot learn?</button>
+    </div>
+
+    <form id="form">
+      <input id="input" placeholder="Ask about an AI concept" autocomplete="off" aria-label="Your message" maxlength="1000" />
+      <button id="send">Send</button>
+      <button type="button" id="reset">New chat</button>
+    </form>
+
+    <p class="note">This is a demo project. Don't enter personal information.</p>
+  </main>
+
+  <footer>
+    <a href="https://www.linkedin.com/in/malempati-jagadeesh">Built by Jagadeesh Malempati</a>
+    <a href="https://github.com/jagadeesh-malempati/my-chatbot">Source code</a>
+  </footer>
 
   <script>
     const chat = document.getElementById("chat");
     const form = document.getElementById("form");
     const input = document.getElementById("input");
-    const history = [];
-    let accessCode = prompt("Enter the access code:") || "";
+    const sendBtn = document.getElementById("send");
+    const resetBtn = document.getElementById("reset");
+    const codeInput = document.getElementById("code");
+    const starters = document.getElementById("starters");
+    let history = [];
+    let busy = false;
+
+    // Remember the access code for this browser tab only.
+    try { codeInput.value = sessionStorage.getItem("code") || ""; } catch (e) {}
+    codeInput.addEventListener("input", () => {
+      try { sessionStorage.setItem("code", codeInput.value); } catch (e) {}
+    });
 
     function add(role, text) {
       const div = document.createElement("div");
@@ -37,30 +123,60 @@
       div.textContent = text;
       chat.appendChild(div);
       chat.scrollTop = chat.scrollHeight;
+      return div;
     }
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = input.value.trim();
-      if (!text) return;
+    async function send(text) {
+      text = text.trim();
+      if (!text || busy) return;
+      busy = true;
+      sendBtn.disabled = true;
+      starters.hidden = true;
       input.value = "";
+
       add("user", text);
       history.push({ role: "user", content: text });
+      const reply = add("bot", "Thinking...");
+      reply.classList.add("thinking");
 
       try {
         const res = await fetch("/api/chat", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-access-code": accessCode },
-          body: JSON.stringify({ messages: history }),
+          headers: {
+            "Content-Type": "application/json",
+            "x-access-code": codeInput.value.trim()
+          },
+          body: JSON.stringify({ messages: history })
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Error");
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "The server returned an error (" + res.status + ").");
         history.push({ role: "assistant", content: data.reply });
-        add("bot", data.reply);
+        reply.textContent = data.reply;
       } catch (err) {
         history.pop();
-        add("bot", "Error: " + err.message);
+        reply.textContent = "That message didn't send. " + err.message + " Check the access code, or wait a minute if you've sent many messages.";
+      } finally {
+        reply.classList.remove("thinking");
+        busy = false;
+        sendBtn.disabled = false;
+        input.focus();
       }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      send(input.value);
+    });
+
+    document.querySelectorAll(".starter").forEach((b) =>
+      b.addEventListener("click", () => send(b.textContent))
+    );
+
+    resetBtn.addEventListener("click", () => {
+      history = [];
+      chat.innerHTML = "";
+      starters.hidden = false;
+      input.focus();
     });
   </script>
 </body>
