@@ -90,7 +90,7 @@ export default async function handler(req, res) {
       system: SYSTEM_PROMPT,
       messages: clean,
     });
-
+    console.log("Token usage:", response.usage);
     const text = response.content.find((b) => b.type === "text")?.text ?? "";
     return res.status(200).json({ reply: text });
   } catch (err) {
